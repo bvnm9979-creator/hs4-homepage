@@ -259,3 +259,7 @@ html:not(.js) .tabs { display: none; }
   .nav__logo { flex: 0 1 auto; min-width: 0; }
   .nav__logo img { height: 30px; max-width: 100%; }
 }
+
+/* v23: 대표단 사진은 컬러 그대로 */
+.person__photo > img { filter: none; mix-blend-mode: normal; }
+.person__photo:has(> img)::before { display: none; }
