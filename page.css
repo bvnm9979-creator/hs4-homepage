@@ -263,3 +263,9 @@ html:not(.js) .tabs { display: none; }
 /* v23: 대표단 사진은 컬러 그대로 */
 .person__photo > img { filter: none; mix-blend-mode: normal; }
 .person__photo:has(> img)::before { display: none; }
+
+/* v25: 대표단 글씨 키움 + 지역구 줄 */
+.people .person h3 { font-size: clamp(1.75rem, 1vw + 1.25rem, 2.25rem); }
+.people .person h3 { font-weight: 900; }
+.people .person p { font-size: clamp(1.125rem, 0.4vw + 1rem, 1.375rem); line-height: 1.4; font-weight: 700; color: var(--color-ink-2); }
+.people .person p.person__area { color: var(--color-ink); font-weight: 800; margin-top: var(--space-xs, 0.5rem); }
