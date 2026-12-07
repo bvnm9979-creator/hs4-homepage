@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>더민주전국혁신회의 — 홈페이지 관리자</title>
+<link rel="icon" type="image/svg+xml" href="../img/favicon.svg">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+  :root {
+    --bg: #f4f6fb;
+    --card: #ffffff;
+    --navy: #0e1738;
+    --blue: #0632f5;
+    --blue-dark: #0528c8;
+    --ink: #111827;
+    --muted: #4b5563;
+    --line: #dbe1ec;
+    --danger: #d92d20;
+    --ok: #067647;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Pretendard Variable", "Pretendard", "Apple SD Gothic Neo", sans-serif; font-size: 16px; line-height: 1.5; }
+  button, input, select, textarea { font: inherit; }
+  [hidden] { display: none !important; }
+
+  /* 로그인 화면 */
+  .login-wrap { min-height: 100vh; display: grid; place-items: center; padding: 24px; background: var(--navy); }
+  .login-card { width: 100%; max-width: 460px; background: var(--card); padding: 36px 32px; border-top: 6px solid var(--blue); box-shadow: 0 20px 50px rgba(0,0,0,0.35); }
+  .login-card h1 { margin: 0 0 8px; font-size: 24px; font-weight: 800; color: var(--navy); }
+  .login-card p { margin: 0 0 20px; color: var(--muted); font-size: 15px; }
+  .field { margin-bottom: 16px; }
+  .field label { display: block; margin-bottom: 6px; font-weight: 700; font-size: 14px; color: var(--navy); }
+  .field input[type="password"], .field input[type="text"], .field input[type="date"], .field select, .field textarea {
+    width: 100%; padding: 12px 14px; border: 1.5px solid var(--line); background: #fff; color: var(--ink); font-size: 16px;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--blue); }
+  .field textarea { min-height: 220px; resize: vertical; line-height: 1.65; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 46px; padding: 0 20px; border: 1.5px solid transparent; font-weight: 700; font-size: 15px; cursor: pointer; text-decoration: none; }
+  .btn--primary { background: var(--blue); color: #fff; }
+  .btn--primary:hover { background: var(--blue-dark); }
+  .btn--primary:disabled { opacity: 0.55; cursor: not-allowed; }
+  .btn--ghost { background: #fff; color: var(--ink); border-color: var(--line); }
+  .btn--ghost:hover { border-color: var(--navy); }
+  .btn--danger { background: #fff; color: var(--danger); border-color: #f3c4c0; }
+  .btn--danger:hover { background: var(--danger); color: #fff; border-color: var(--danger); }
+  .btn--full { width: 100%; }
+  .login-actions { display: grid; gap: 10px; margin-top: 20px; }
+  .login-help { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+  .login-help summary { cursor: pointer; font-weight: 700; color: var(--navy); }
+  .login-help ol { margin: 8px 0 0; padding-left: 18px; }
+  .login-err { margin-top: 12px; color: var(--danger); font-size: 14px; font-weight: 600; }
+
+  /* 상단 바 */
+  .topbar { position: sticky; top: 0; z-index: 20; background: var(--navy); color: #fff; padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .topbar__brand { display: flex; align-items: center; gap: 12px; }
+  .topbar__brand img { height: 26px; width: auto; }
+  .topbar__tag { padding: 3px 10px; background: var(--blue); font-size: 13px; font-weight: 800; }
+  .topbar__demo { padding: 3px 10px; background: #b54708; font-size: 13px; font-weight: 800; }
+  .topbar__nav { display: flex; align-items: center; gap: 10px; }
+  .topbar__nav a, .topbar__nav button { min-height: 38px; padding: 0 14px; background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.22); font-size: 14px; font-weight: 700; text-decoration: none; cursor: pointer; }
+  .topbar__nav a:hover, .topbar__nav button:hover { background: rgba(255,255,255,0.22); }
+
+  /* 메인 작업 영역 */
+  .wrap { max-width: 1320px; margin: 0 auto; padding: 24px; display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: 24px; align-items: start; }
+  .panel { background: var(--card); border: 1px solid var(--line); padding: 24px; }
+  .panel__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+  .panel__head h2 { margin: 0; font-size: 20px; font-weight: 800; color: var(--navy); }
+
+  .filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+  .chip { padding: 7px 12px; border: 1px solid var(--line); background: #fff; color: var(--muted); font-size: 14px; font-weight: 700; cursor: pointer; }
+  .chip.is-on { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .search-in { width: 100%; padding: 10px 12px; border: 1.5px solid var(--line); margin-bottom: 14px; font-size: 15px; }
+
+  .list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; max-height: 68vh; overflow: auto; }
+  .item { border: 1.5px solid var(--line); padding: 14px; background: #fff; cursor: pointer; transition: border-color 120ms; }
+  .item:hover { border-color: var(--blue); }
+  .item.is-active { border-color: var(--blue); background: #f2f5ff; }
+  .item__top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; font-size: 13px; }
+  .badge { display: inline-block; padding: 2px 7px; background: #e8eeff; color: var(--blue); font-weight: 800; font-size: 12px; }
+  .badge--pin { background: var(--navy); color: #fff; margin-right: 4px; }
+  .item__date { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .item__title { font-weight: 800; font-size: 16px; color: var(--ink); line-height: 1.35; }
+
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .kind-pills { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+  .kind-pill { padding: 4px 10px; border: 1px solid var(--line); background: #f8faff; color: var(--navy); font-size: 13px; font-weight: 700; cursor: pointer; }
+  .kind-pill:hover { border-color: var(--blue); color: var(--blue); }
+  .check-line { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; font-weight: 700; color: var(--navy); cursor: pointer; }
+  .check-line input { width: 20px; height: 20px; accent-color: var(--blue); }
+
+  .img-box { border: 1.5px dashed var(--line); padding: 16px; background: #fafbfd; }
+  .img-box__row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .img-preview { margin-top: 12px; max-height: 220px; max-width: 100%; display: block; border: 1px solid var(--line); }
+
+  .editor-actions { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); }
+  .editor-actions__right { display: flex; gap: 10px; flex-wrap: wrap; }
+  .status { margin-top: 14px; padding: 12px 16px; font-weight: 700; font-size: 15px; }
+  .status--ok { background: #ecfdf3; color: var(--ok); border: 1px solid #abefc6; }
+  .status--err { background: #fef3f2; color: var(--danger); border: 1px solid #fecdca; }
+
+  @media (max-width: 960px) {
+    .wrap { grid-template-columns: 1fr; padding: 16px; }
+    .list { max-height: 320px; }
+    .row-2 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- 로그인 화면 -->
+<section class="login-wrap" id="view-login">
+  <div class="login-card">
+    <h1>홈페이지 관리자 로그인</h1>
+    <p>허락된 담당자만 공지사항·논평·활동 글을 올리고 지울 수 있습니다.</p>
+    <div class="field">
+      <label for="in-token">관리자 열쇠 (GitHub 토큰)</label>
+      <input type="password" id="in-token" placeholder="github_pat_... 또는 ghp_..." autocomplete="current-password">
+    </div>
+    <div class="login-actions">
+      <button type="button" class="btn btn--primary btn--full" id="btn-login">관리자 로그인</button>
+      <button type="button" class="btn btn--ghost btn--full" id="btn-demo">먼저 화면만 체험해 보기 (저장 안 됨)</button>
+    </div>
+    <p class="login-err" id="login-err" hidden></p>
+    <details class="login-help">
+      <summary>관리자 열쇠는 어디서 받나요?</summary>
+      <ol>
+        <li>깃허브 로그인 → 오른쪽 위 프로필 → Settings → Developer settings</li>
+        <li>Personal access tokens → Fine-grained tokens → Generate new token</li>
+        <li>저장소 <b>hs4-homepage</b> 선택 → Permissions의 <b>Contents: Read and write</b> 선택 후 생성</li>
+        <li>발급된 열쇠를 위 칸에 한 번만 넣으면 이 기기에서 계속 자동 로그인됩니다.</li>
+      </ol>
+    </details>
+  </div>
+</section>
+
+<!-- 관리자 작업 화면 -->
+<div id="view-app" hidden>
+  <header class="topbar">
+    <div class="topbar__brand">
+      <img src="../img/logo-white.svg" alt="더민주전국혁신회의">
+      <span class="topbar__tag">관리자</span>
+      <span class="topbar__demo" id="demo-badge" hidden>체험 모드 (실제 저장 안 됨)</span>
+    </div>
+    <div class="topbar__nav">
+      <a href="../" target="_blank" rel="noopener noreferrer">홈페이지 보기 ↗</a>
+      <button type="button" id="btn-logout">로그아웃</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- 왼쪽: 글 목록 -->
+    <section class="panel">
+      <div class="panel__head">
+        <h2>등록된 글 (<span id="post-count">0</span>)</h2>
+        <button type="button" class="btn btn--primary" id="btn-new">+ 새 글 쓰기</button>
+      </div>
+      <div class="filters" id="filter-bar">
+        <button type="button" class="chip is-on" data-filter="all">전체</button>
+        <button type="button" class="chip" data-filter="notice">공지사항</button>
+        <button type="button" class="chip" data-filter="press">논평·보도자료</button>
+        <button type="button" class="chip" data-filter="activity">활동</button>
+      </div>
+      <input type="search" class="search-in" id="list-search" placeholder="제목 검색...">
+      <ul class="list" id="post-list"></ul>
+    </section>
+
+    <!-- 오른쪽: 글쓰기/수정 편집기 -->
+    <section class="panel">
+      <div class="panel__head">
+        <h2 id="editor-heading">새 글 쓰기</h2>
+      </div>
+      <form id="post-form">
+        <div class="row-2">
+          <div class="field">
+            <label for="f-board">게시판</label>
+            <select id="f-board" required>
+              <option value="press">논평과 보도자료</option>
+              <option value="notice">공지사항</option>
+              <option value="activity">활동</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="f-date">날짜</label>
+            <input type="date" id="f-date" required>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="f-kind">말머리 (구분)</label>
+          <input type="text" id="f-kind" placeholder="예: 논평, 보도자료, 행사, 안내, 현장" required>
+          <div class="kind-pills" id="kind-pills"></div>
+        </div>
+
+        <div class="field">
+          <label for="f-title">제목</label>
+          <input type="text" id="f-title" placeholder="홈페이지에 크게 보일 제목을 입력하세요" required>
+        </div>
+
+        <label class="check-line">
+          <input type="checkbox" id="f-pinned">
+          <span>중요한 글 — 목록 맨 위에 고정하기</span>
+        </label>
+
+        <div class="field">
+          <label>사진 첨부 (선택 · 활동 게시판은 사진 필수 권장)</label>
+          <div class="img-box">
+            <div class="img-box__row">
+              <input type="file" id="f-file" accept="image/*">
+              <button type="button" class="btn btn--ghost" id="btn-clear-img" hidden>사진 빼기</button>
+            </div>
+            <img id="img-preview" class="img-preview" src="" alt="첨부 사진 미리보기" hidden>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="f-body">본문 내용</label>
+          <textarea id="f-body" placeholder="글 내용을 편하게 입력하세요. 줄바꿈 그대로 홈페이지에 표시됩니다." required></textarea>
+        </div>
+
+        <div class="editor-actions">
+          <button type="button" class="btn btn--danger" id="btn-delete" hidden>이 글 삭제</button>
+          <div class="editor-actions__right">
+            <button type="button" class="btn btn--ghost" id="btn-reset">초기화</button>
+            <button type="submit" class="btn btn--primary" id="btn-save">홈페이지에 올리기</button>
+          </div>
+        </div>
+        <div class="status" id="status-box" hidden></div>
+      </form>
+    </section>
+  </main>
+</div>
+
+<script>
+(() => {
+  const OWNER = 'bvnm9979-creator';
+  const REPO = 'hs4-homepage';
+  const BRANCH = 'main';
+  const DATA_PATH = 'data/posts.json';
+  const TOKEN_KEY = 'hs4_admin_token_v1';
+
+  const boardLabel = { notice: '공지사항', press: '논평·보도자료', activity: '활동' };
+  const kindSuggestions = {
+    notice: ['공지', '행사', '안내'],
+    press: ['논평', '보도자료', '성명'],
+    activity: ['현장', '보도자료', '교육', '전국대회']
+  };
+
+  let token = '';
+  let demoMode = false;
+  let posts = [];
+  let fileSha = null;
+  let editingId = null;
+  let currentFilter = 'all';
+  let currentImagePath = '';
+  let pendingImageBase64 = null;
+  let pendingImageExt = 'jpg';
+
+  const $ = (id) => document.getElementById(id);
+  const todayStr = () => new Date().toISOString().slice(0, 10);
+  const esc = (s) => String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const sortPosts = (arr) => [...arr].sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || String(b.date || '').localeCompare(String(a.date || '')));
+
+  const toBase64Utf8 = (str) => btoa(unescape(encodeURIComponent(str)));
+  const fromBase64Utf8 = (b64) => decodeURIComponent(escape(atob(b64.replace(/\n/g, ''))));
+
+  const ghFetch = async (path, opts = {}) => {
+    const res = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/${path}`, {
+      ...opts,
+      headers: {
+        'Accept': 'application/vnd.github+json',
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json',
+        ...(opts.headers || {})
+      }
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.message || `오류 (${res.status})`);
+    }
+    return res.json();
+  };
+
+  const setStatus = (msg, ok = true) => {
+    const box = $('status-box');
+    box.textContent = msg;
+    box.className = 'status ' + (ok ? 'status--ok' : 'status--err');
+    box.hidden = false;
+  };
+  const clearStatus = () => { $('status-box').hidden = true; };
+
+  const renderKindPills = () => {
+    const b = $('f-board').value;
+    $('kind-pills').innerHTML = (kindSuggestions[b] || []).map((k) => `<button type="button" class="kind-pill">${esc(k)}</button>`).join('');
+    $('kind-pills').querySelectorAll('.kind-pill').forEach((btn) => {
+      btn.addEventListener('click', () => { $('f-kind').value = btn.textContent; });
+    });
+  };
+
+  const renderList = () => {
+    const q = $('list-search').value.trim().toLowerCase();
+    const filtered = sortPosts(posts.filter((p) =>
+      (currentFilter === 'all' || p.board === currentFilter) &&
+      (!q || (p.title + ' ' + p.kind + ' ' + p.body).toLowerCase().includes(q))
+    ));
+    $('post-count').textContent = filtered.length;
+    $('post-list').innerHTML = filtered.map((p) => `
+      <li class="item ${p.id === editingId ? 'is-active' : ''}" data-id="${esc(p.id)}">
+        <div class="item__top">
+          <span>${p.pinned ? '<em class="badge badge--pin">고정</em>' : ''}<span class="badge">${esc(boardLabel[p.board] || p.board)} · ${esc(p.kind)}</span></span>
+          <span class="item__date">${esc(p.date)}</span>
+        </div>
+        <div class="item__title">${esc(p.title)}</div>
+      </li>
+    `).join('');
+  };
+
+  const resetForm = () => {
+    editingId = null;
+    currentImagePath = '';
+    pendingImageBase64 = null;
+    $('editor-heading').textContent = '새 글 쓰기';
+    $('f-board').value = currentFilter === 'all' ? 'press' : currentFilter;
+    $('f-date').value = todayStr();
+    $('f-kind').value = '';
+    $('f-title').value = '';
+    $('f-pinned').checked = false;
+    $('f-body').value = '';
+    $('f-file').value = '';
+    $('img-preview').hidden = true;
+    $('btn-clear-img').hidden = true;
+    $('btn-delete').hidden = true;
+    $('btn-save').textContent = '홈페이지에 올리기';
+    renderKindPills();
+    renderList();
+    clearStatus();
+  };
+
+  const loadPostToEditor = (id) => {
+    const p = posts.find((x) => x.id === id);
+    if (!p) return;
+    editingId = p.id;
+    currentImagePath = p.image || '';
+    pendingImageBase64 = null;
+    $('editor-heading').textContent = '글 수정하기';
+    $('f-board').value = p.board || 'press';
+    $('f-date').value = p.date || todayStr();
+    $('f-kind').value = p.kind || '';
+    $('f-title').value = p.title || '';
+    $('f-pinned').checked = !!p.pinned;
+    $('f-body').value = p.body || '';
+    $('f-file').value = '';
+    if (currentImagePath) {
+      $('img-preview').src = currentImagePath.startsWith('./') ? '../' + currentImagePath.slice(2) : currentImagePath;
+      $('img-preview').hidden = false;
+      $('btn-clear-img').hidden = false;
+    } else {
+      $('img-preview').hidden = true;
+      $('btn-clear-img').hidden = true;
+    }
+    $('btn-delete').hidden = false;
+    $('btn-save').textContent = '수정 내용 저장하기';
+    renderKindPills();
+    renderList();
+    clearStatus();
+  };
+
+  const loadPosts = async () => {
+    if (demoMode) {
+      const res = await fetch('../data/posts.json?t=' + Date.now());
+      const data = await res.json();
+      posts = Array.isArray(data.posts) ? data.posts : [];
+      renderList();
+      resetForm();
+      return;
+    }
+    const file = await ghFetch(`contents/${DATA_PATH}?ref=${BRANCH}&t=${Date.now()}`);
+    fileSha = file.sha;
+    const parsed = JSON.parse(fromBase64Utf8(file.content));
+    posts = Array.isArray(parsed.posts) ? parsed.posts : [];
+    renderList();
+    resetForm();
+  };
+
+  const saveAllPosts = async (commitMsg) => {
+    if (demoMode) {
+      renderList();
+      setStatus('체험 모드에서 화면에만 임시 반영되었습니다. (실제 홈페이지에는 저장되지 않음)');
+      return;
+    }
+    const payload = JSON.stringify({ updatedAt: todayStr(), posts: sortPosts(posts) }, null, 2) + '\n';
+    const res = await ghFetch(`contents/${DATA_PATH}`, {
+      method: 'PUT',
+      body: JSON.stringify({
+        message: commitMsg,
+        content: toBase64Utf8(payload),
+        sha: fileSha,
+        branch: BRANCH
+      })
+    });
+    fileSha = res.content.sha;
+  };
+
+  // 사진 자동 리사이즈(최대 1400px JPEG)
+  const resizeImageFile = (file) => new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('사진을 읽지 못했습니다.'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('이미지 형식이 올바르지 않습니다.'));
+      img.onload = () => {
+        const maxW = 1400;
+        const scale = img.width > maxW ? maxW / img.width : 1;
+        const w = Math.round(img.width * scale);
+        const h = Math.round(img.height * scale);
+        const cv = document.createElement('canvas');
+        cv.width = w; cv.height = h;
+        cv.getContext('2d').drawImage(img, 0, 0, w, h);
+        const dataUrl = cv.toDataURL('image/jpeg', 0.86);
+        resolve({ dataUrl, base64: dataUrl.split(',')[1] });
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  $('f-file').addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    try {
+      const { dataUrl, base64 } = await resizeImageFile(file);
+      pendingImageBase64 = base64;
+      pendingImageExt = 'jpg';
+      $('img-preview').src = dataUrl;
+      $('img-preview').hidden = false;
+      $('btn-clear-img').hidden = false;
+    } catch (err) {
+      setStatus(err.message, false);
+    }
+  });
+
+  $('btn-clear-img').addEventListener('click', () => {
+    currentImagePath = '';
+    pendingImageBase64 = null;
+    $('f-file').value = '';
+    $('img-preview').hidden = true;
+    $('btn-clear-img').hidden = true;
+  });
+
+  $('f-board').addEventListener('change', renderKindPills);
+  $('list-search').addEventListener('input', renderList);
+  $('btn-new').addEventListener('click', resetForm);
+  $('btn-reset').addEventListener('click', resetForm);
+
+  $('filter-bar').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-filter]');
+    if (!btn) return;
+    currentFilter = btn.dataset.filter;
+    $('filter-bar').querySelectorAll('.chip').forEach((c) => c.classList.toggle('is-on', c === btn));
+    renderList();
+  });
+
+  $('post-list').addEventListener('click', (e) => {
+    const li = e.target.closest('.item');
+    if (li) loadPostToEditor(li.dataset.id);
+  });
+
+  $('post-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const saveBtn = $('btn-save');
+    saveBtn.disabled = true;
+    clearStatus();
+
+    try {
+      let imgPath = currentImagePath;
+      if (pendingImageBase64) {
+        const fname = `${$('f-date').value.replace(/-/g, '')}-${Math.random().toString(36).slice(2, 7)}.${pendingImageExt}`;
+        const repoPath = `img/posts/${fname}`;
+        if (!demoMode) {
+          await ghFetch(`contents/${repoPath}`, {
+            method: 'PUT',
+            body: JSON.stringify({
+              message: `사진 첨부: ${fname}`,
+              content: pendingImageBase64,
+              branch: BRANCH
+            })
+          });
+        }
+        imgPath = `./${repoPath}`;
+      }
+
+      const item = {
+        id: editingId || `${$('f-board').value}-${$('f-date').value.replace(/-/g, '')}-${Math.random().toString(36).slice(2, 6)}`,
+        board: $('f-board').value,
+        kind: $('f-kind').value.trim(),
+        title: $('f-title').value.trim(),
+        date: $('f-date').value,
+        pinned: $('f-pinned').checked,
+        image: imgPath,
+        body: $('f-body').value.trim()
+      };
+
+      if (editingId) {
+        posts = posts.map((x) => (x.id === editingId ? item : x));
+        await saveAllPosts(`글 수정: ${item.title}`);
+        if (!demoMode) setStatus('수정 내용이 저장되었습니다! 1~2분 뒤 홈페이지에 반영됩니다.');
+      } else {
+        posts.unshift(item);
+        editingId = item.id;
+        await saveAllPosts(`새 글 등록: ${item.title}`);
+        if (!demoMode) setStatus('새 글이 등록되었습니다! 1~2분 뒤 홈페이지에 반영됩니다.');
+      }
+      currentImagePath = item.image;
+      pendingImageBase64 = null;
+      $('btn-delete').hidden = false;
+      $('btn-save').textContent = '수정 내용 저장하기';
+      renderList();
+    } catch (err) {
+      setStatus('저장 실패: ' + err.message, false);
+    } finally {
+      saveBtn.disabled = false;
+    }
+  });
+
+  $('btn-delete').addEventListener('click', async () => {
+    if (!editingId) return;
+    const target = posts.find((x) => x.id === editingId);
+    if (!confirm(`"${target ? target.title : ''}" 글을 정말 삭제할까요?`)) return;
+    $('btn-delete').disabled = true;
+    try {
+      posts = posts.filter((x) => x.id !== editingId);
+      await saveAllPosts(`글 삭제: ${target ? target.title : editingId}`);
+      resetForm();
+      if (!demoMode) setStatus('글이 삭제되었습니다! 1~2분 뒤 홈페이지에 반영됩니다.');
+    } catch (err) {
+      setStatus('삭제 실패: ' + err.message, false);
+    } finally {
+      $('btn-delete').disabled = false;
+    }
+  });
+
+  const enterApp = async (isDemo) => {
+    demoMode = isDemo;
+    $('demo-badge').hidden = !isDemo;
+    $('view-login').hidden = true;
+    $('view-app').hidden = false;
+    await loadPosts();
+  };
+
+  $('btn-login').addEventListener('click', async () => {
+    const val = $('in-token').value.trim();
+    const errEl = $('login-err');
+    errEl.hidden = true;
+    if (!val) {
+      errEl.textContent = '관리자 열쇠(토큰)를 입력해 주세요.';
+      errEl.hidden = false;
+      return;
+    }
+    token = val;
+    $('btn-login').disabled = true;
+    try {
+      await ghFetch(`contents/${DATA_PATH}?ref=${BRANCH}`);
+      localStorage.setItem(TOKEN_KEY, token);
+      await enterApp(false);
+    } catch (err) {
+      token = '';
+      errEl.textContent = '로그인 실패: 열쇠가 올바르지 않거나 저장소 쓰기 권한이 없습니다.';
+      errEl.hidden = false;
+    } finally {
+      $('btn-login').disabled = false;
+    }
+  });
+
+  $('btn-demo').addEventListener('click', () => enterApp(true));
+  $('btn-logout').addEventListener('click', () => {
+    localStorage.removeItem(TOKEN_KEY);
+    token = '';
+    demoMode = false;
+    $('in-token').value = '';
+    $('view-app').hidden = true;
+    $('view-login').hidden = false;
+  });
+
+  // 저장된 토큰 자동 로그인
+  const saved = localStorage.getItem(TOKEN_KEY);
+  if (saved) {
+    token = saved;
+    enterApp(false).catch(() => {
+      localStorage.removeItem(TOKEN_KEY);
+      token = '';
+      $('view-app').hidden = true;
+      $('view-login').hidden = false;
+    });
+  }
+})();
+</script>
+</body>
+</html>
