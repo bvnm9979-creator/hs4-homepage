@@ -823,6 +823,11 @@ html:not(.js) .tabs {
   color: var(--color-accent-ink);
 }
 
+.regions li.is-all {
+  grid-column: span 2;
+  border-right: 0;
+}
+
 .regions li.is-all a {
   background: var(--color-paper-2);
 }
@@ -927,7 +932,7 @@ html:not(.js) .tabs {
 /* channels */
 .channels {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   list-style: none;
   margin: 0;
   padding: 0;
@@ -1120,8 +1125,12 @@ html:not(.js) .tabs {
     border-right: 0;
   }
 
+  .regions li.is-all {
+    grid-column: 1 / -1;
+  }
+
   .channels {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .channels li+li {

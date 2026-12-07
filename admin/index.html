@@ -116,7 +116,7 @@
     <p>허락된 담당자만 공지사항·논평·활동 글을 올리고 지울 수 있습니다.</p>
     <div class="field">
       <label for="in-token">관리자 열쇠 (GitHub 토큰)</label>
-      <input type="password" id="in-token" placeholder="github_pat_... 또는 ghp_..." autocomplete="current-password">
+      <input type="password" id="in-token" placeholder="github_pat_..." autocomplete="current-password">
     </div>
     <div class="login-actions">
       <button type="button" class="btn btn--primary btn--full" id="btn-login">관리자 로그인</button>
@@ -128,8 +128,10 @@
       <ol>
         <li>깃허브 로그인 → 오른쪽 위 프로필 → Settings → Developer settings</li>
         <li>Personal access tokens → Fine-grained tokens → Generate new token</li>
-        <li>저장소 <b>hs4-homepage</b> 선택 → Permissions의 <b>Contents: Read and write</b> 선택 후 생성</li>
-        <li>발급된 열쇠를 위 칸에 한 번만 넣으면 이 기기에서 계속 자동 로그인됩니다.</li>
+        <li>Repository access는 <b>Only select repositories</b> → <b>hs4-homepage</b> 하나만 선택 (전체 저장소 선택 금지)</li>
+        <li>Permissions는 <b>Contents: Read and write</b> 하나만, 만료 기간은 90일 이하로 생성</li>
+        <li>로그인은 이 창(탭)을 닫으면 풀리고, 30분 동안 아무 작업이 없어도 자동으로 풀립니다. 공용 컴퓨터에서는 쓰고 나서 꼭 <b>로그아웃</b>을 눌러 주세요.</li>
+        <li>예전 방식 열쇠(ghp_로 시작)는 모든 저장소 권한이 있어 받지 않습니다.</li>
       </ol>
     </details>
   </div>
@@ -557,11 +559,16 @@
       errEl.hidden = false;
       return;
     }
+    if (!val.startsWith('github_pat_')) {
+      errEl.textContent = 'hs4-homepage 저장소 하나만 허용된 새 방식 열쇠(github_pat_로 시작)만 쓸 수 있습니다.';
+      errEl.hidden = false;
+      return;
+    }
     token = val;
     $('btn-login').disabled = true;
     try {
       await ghFetch(`contents/${DATA_PATH}?ref=${BRANCH}`);
-      localStorage.setItem(TOKEN_KEY, token);
+      sessionStorage.setItem(TOKEN_KEY, token);
       await enterApp(false);
     } catch (err) {
       token = '';
@@ -573,21 +580,34 @@
   });
 
   $('btn-demo').addEventListener('click', () => enterApp(true));
-  $('btn-logout').addEventListener('click', () => {
-    localStorage.removeItem(TOKEN_KEY);
+  const logout = () => {
+    sessionStorage.removeItem(TOKEN_KEY);
     token = '';
     demoMode = false;
     $('in-token').value = '';
     $('view-app').hidden = true;
     $('view-login').hidden = false;
-  });
+  };
+  $('btn-logout').addEventListener('click', logout);
 
-  // 저장된 토큰 자동 로그인
-  const saved = localStorage.getItem(TOKEN_KEY);
+  // 30분 동안 아무 작업이 없으면 자동 로그아웃
+  let idleTimer = null;
+  const resetIdle = () => {
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(() => { if (token) { logout(); const e = $('login-err'); e.textContent = '30분 동안 작업이 없어 자동으로 로그아웃되었습니다.'; e.hidden = false; } }, 30 * 60 * 1000);
+  };
+  ['click', 'keydown', 'pointermove', 'touchstart'].forEach((ev) => document.addEventListener(ev, resetIdle, { passive: true }));
+  resetIdle();
+
+  // 예전 버전이 브라우저에 계속 남겨 둔 열쇠는 지움
+  localStorage.removeItem(TOKEN_KEY);
+
+  // 같은 탭 안에서 새로고침했을 때만 다시 로그인 유지
+  const saved = sessionStorage.getItem(TOKEN_KEY);
   if (saved) {
     token = saved;
     enterApp(false).catch(() => {
-      localStorage.removeItem(TOKEN_KEY);
+      sessionStorage.removeItem(TOKEN_KEY);
       token = '';
       $('view-app').hidden = true;
       $('view-login').hidden = false;
