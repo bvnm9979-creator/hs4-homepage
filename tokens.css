@@ -10,9 +10,9 @@
   --container: 1760px; --gutter: 40px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
   --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
   --color-paper: oklch(17% 0.07 268); --color-paper-2: oklch(21% 0.08 268); --color-paper-3: oklch(26% 0.09 268);
-  --color-ink: oklch(97.5% 0.006 260); --color-ink-2: oklch(87% 0.02 262); --color-muted: oklch(70% 0.04 264);
-  --color-rule: oklch(34% 0.07 266);
-  --color-accent: oklch(47% 0.27 265); --color-accent-deep: oklch(41% 0.24 266); --color-accent-text: oklch(74% 0.15 255); --color-accent-ink: oklch(99% 0.003 260);
+  --color-ink: oklch(99% 0.004 260); --color-ink-2: oklch(94% 0.01 260); --color-muted: oklch(83% 0.02 260);
+  --color-rule: oklch(40% 0.07 266);
+  --color-accent: oklch(47% 0.27 265); --color-accent-deep: oklch(41% 0.24 266); --color-accent-text: oklch(80% 0.14 248); --color-accent-ink: oklch(99% 0.003 260);
   --color-focus: oklch(78% 0.14 250);
   --font-display: "Paperlogy", "Pretendard Variable", sans-serif; --font-body: "Pretendard Variable", "Pretendard", "Apple SD Gothic Neo", system-ui, sans-serif;
   --font-outlier: "KimJwajin", var(--font-display);
