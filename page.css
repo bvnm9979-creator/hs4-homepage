@@ -594,7 +594,7 @@ html:not(.js) .tabs {
 
 .record>li {
   display: grid;
-  grid-template-columns: 8rem minmax(0, 1fr);
+  grid-template-columns: 5.5rem minmax(0, 1fr);
   gap: var(--space-lg);
   align-items: start;
   padding-block: var(--space-xl);
@@ -636,6 +636,29 @@ html:not(.js) .tabs {
   object-fit: cover;
 }
 
+.record__result {
+  list-style: none;
+  margin: var(--space-lg) 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-sm);
+  font-size: var(--text-lead);
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--color-ink);
+  word-break: keep-all;
+}
+
+.record__acts div {
+  word-break: keep-all;
+}
+
+.record__acts b {
+  font-weight: 800;
+  color: var(--color-accent-text);
+  white-space: nowrap;
+}
+
 .record__acts {
   list-style: none;
   margin: var(--space-md) 0 0;
@@ -644,7 +667,7 @@ html:not(.js) .tabs {
 
 .record__acts li {
   display: grid;
-  grid-template-columns: 8rem minmax(0, 1fr);
+  grid-template-columns: 10.5rem minmax(0, 1fr);
   gap: var(--space-sm);
   padding-block: var(--space-sm);
   border-top: var(--rule-hair) solid var(--color-rule);
