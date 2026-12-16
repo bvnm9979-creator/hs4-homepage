@@ -1,4 +1,4 @@
-/* 더민주전국혁신회의 공식 홈페이지 스타일 (v33 / page.css v23) */
+/* 더민주전국혁신회의 공식 홈페이지 스타일 (v35 / page.css v25) */
 @import url("./tokens.css?v=13");
 @import url("./base.css?v=12");
 
@@ -24,11 +24,12 @@
 }
 
 :root {
-  --section-gap-s: 76px;
+  --container: 1584px;
+  --section-gap-s: 68px;
 }
 
 html {
-  font-size: 150%;
+  font-size: 135%;
   scroll-behavior: smooth;
 }
 
@@ -117,10 +118,10 @@ summary:focus-visible {
 }
 
 .hero__cta {
-  min-height: 72px;
+  min-height: 64px;
   padding-inline: var(--space-xl);
   font-family: var(--font-display);
-  font-size: 26px;
+  font-size: 23px;
   font-weight: 800;
   letter-spacing: -0.02em;
 }
@@ -134,8 +135,8 @@ summary:focus-visible {
 .sns {
   display: grid;
   place-items: center;
-  width: 72px;
-  height: 72px;
+  width: 64px;
+  height: 64px;
   color: var(--color-ink);
   border: var(--rule-hair) solid var(--color-rule);
   transition: color var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out), opacity var(--dur-short) var(--ease-out);
@@ -147,8 +148,8 @@ summary:focus-visible {
 }
 
 .sns svg {
-  width: 32px;
-  height: 32px;
+  width: 28px;
+  height: 28px;
   fill: currentColor;
 }
 
@@ -187,7 +188,7 @@ summary:focus-visible {
   align-items: center;
   justify-content: space-between;
   gap: var(--space-lg);
-  min-height: 100px;
+  min-height: 88px;
 }
 
 .nav__logo {
@@ -196,7 +197,7 @@ summary:focus-visible {
 }
 
 .nav__logo img {
-  height: 40px;
+  height: 36px;
   width: auto;
 }
 
@@ -213,7 +214,7 @@ summary:focus-visible {
   color: var(--color-ink);
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: 30px;
+  font-size: 27px;
   letter-spacing: -0.02em;
   text-decoration: none;
   padding-block: var(--space-xs);
@@ -224,10 +225,10 @@ summary:focus-visible {
 }
 
 .nav__cta {
-  min-height: 60px;
+  min-height: 54px;
   padding-inline: var(--space-lg);
   font-family: var(--font-display);
-  font-size: 28px;
+  font-size: 25px;
   font-weight: 800;
   letter-spacing: -0.02em;
 }
@@ -341,7 +342,7 @@ summary:focus-visible {
   font-family: var(--font-outlier);
   font-weight: 400;
   letter-spacing: 0;
-  font-size: min(20.5cqi, 168px);
+  font-size: min(18.5cqi, 150px);
   line-height: 1.03;
   max-width: none;
 }
@@ -453,14 +454,14 @@ html:not(.js) .tabs {
 
 .tab {
   position: relative;
-  min-height: 76px;
+  min-height: 68px;
   padding: 0 var(--space-xs);
   background: none;
   border: 0;
   color: var(--color-ink-2);
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: clamp(19px, 1.35vw + 7px, 29px);
+  font-size: clamp(17px, 1.2vw + 6px, 26px);
   letter-spacing: -0.03em;
   white-space: nowrap;
   cursor: pointer;
@@ -522,7 +523,7 @@ html:not(.js) .tabs {
   grid-template-columns: 7.5rem minmax(0, 1fr);
   gap: var(--space-2xs) var(--space-lg);
   align-content: center;
-  min-height: 132px;
+  min-height: 118px;
   padding-block: var(--space-md);
   text-decoration: none;
   color: var(--color-ink);
@@ -632,10 +633,10 @@ html:not(.js) .tabs {
 .about__lead .about__text {
   margin-top: 0;
   font-family: var(--font-display);
-  font-weight: var(--display-weight, 700);
+  font-weight: var(--display-weight, 900);
   letter-spacing: var(--tracking-display);
-  font-size: clamp(1.25rem, 0.9vw + 0.92rem, 1.7rem);
-  line-height: 1.4;
+  font-size: clamp(1.42rem, 1.15vw + 0.96rem, 2rem);
+  line-height: 1.38;
   color: var(--color-ink);
 }
 
@@ -712,14 +713,17 @@ html:not(.js) .tabs {
 
 .history-top {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.95fr);
   gap: var(--space-lg);
-  align-items: start;
+  align-items: center;
 }
 
 .history-head h3 {
-  font-size: clamp(1.25rem, 0.8vw + 0.9rem, 1.65rem);
-  line-height: 1.25;
+  font-size: clamp(1.35rem, 1.2vw + 0.85rem, 2.05rem);
+  font-weight: 900;
+  line-height: 1.28;
+  letter-spacing: -0.025em;
+  max-width: none;
 }
 
 .record__photo {
@@ -759,7 +763,7 @@ html:not(.js) .tabs {
 
 .record__acts li {
   display: grid;
-  grid-template-columns: 11.5rem minmax(0, 1fr);
+  grid-template-columns: 13.5rem minmax(0, 1fr);
   gap: var(--space-md);
   padding-block: 10px;
   border-top: var(--rule-hair) solid var(--color-rule);
