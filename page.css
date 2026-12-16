@@ -1,4 +1,4 @@
-/* 더민주전국혁신회의 공식 홈페이지 스타일 (v35 / page.css v25) */
+/* 더민주전국혁신회의 공식 홈페이지 스타일 (v36 / page.css v26) */
 @import url("./tokens.css?v=13");
 @import url("./base.css?v=12");
 
@@ -1429,6 +1429,7 @@ html:not(.js) .tabs {
 
 /* ---------- responsive (px 기준으로 명확하게 분기) ---------- */
 @media (max-width: 1200px) {
+
   .nav__in>nav,
   .nav__links,
   .nav__cta {
@@ -1664,7 +1665,7 @@ html:not(.js) .tabs {
   .org-tabs {
     width: 100%;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.55fr);
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.25fr) minmax(0, 1.65fr);
   }
 
   .org-tab {
@@ -1740,6 +1741,7 @@ html:not(.js) .tabs {
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .display>span,
   .hero .lead {
     animation: ink-fade 400ms var(--ease-out) both !important;
