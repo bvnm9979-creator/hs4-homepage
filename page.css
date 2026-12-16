@@ -1,4 +1,4 @@
-/* 더민주전국혁신회의 공식 홈페이지 스타일 (v36 / page.css v26) */
+/* 더민주전국혁신회의 공식 홈페이지 스타일 (v37 / page.css v27) */
 @import url("./tokens.css?v=13");
 @import url("./base.css?v=12");
 
@@ -187,8 +187,8 @@ summary:focus-visible {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-lg);
-  min-height: 88px;
+  gap: var(--space-xl);
+  min-height: 92px;
 }
 
 .nav__logo {
@@ -197,14 +197,14 @@ summary:focus-visible {
 }
 
 .nav__logo img {
-  height: 36px;
+  height: 40px;
   width: auto;
 }
 
 .nav__links {
   display: flex;
   align-items: center;
-  gap: var(--space-xl);
+  gap: clamp(36px, 4vw, 68px);
   list-style: none;
   margin: 0;
   padding: 0;
@@ -214,7 +214,7 @@ summary:focus-visible {
   color: var(--color-ink);
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: 27px;
+  font-size: 33px;
   letter-spacing: -0.02em;
   text-decoration: none;
   padding-block: var(--space-xs);
