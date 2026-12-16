@@ -24,6 +24,9 @@
   <link rel="stylesheet"
     href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
   <link rel="stylesheet" href="./page.css?v=27">
+  <script>
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  </script>
 </head>
 
 <body>
@@ -547,6 +550,31 @@
   <script>
     (() => {
       document.documentElement.classList.add('js');
+
+      // 첫 진입·새로고침 시 이전 해시(#org 등)나 스크롤 복원으로 중간부터 열리는 현상 방지 → 항상 상단부터 시작
+      if (location.hash) {
+        try { history.replaceState(null, '', location.pathname + location.search); } catch (_) { }
+      }
+      window.scrollTo(0, 0);
+      window.addEventListener('load', () => {
+        if (!new URLSearchParams(location.search).get('post')) window.scrollTo(0, 0);
+      }, { once: true });
+
+      // 내부 메뉴 클릭 시 주소창에 #해시 꼬리표를 남기지 않고 부드럽게 이동
+      document.querySelectorAll('a[href^="#"]').forEach((a) => {
+        if (a.hasAttribute('data-pending') || a.hasAttribute('data-open-board') || a.hasAttribute('data-post-id')) return;
+        a.addEventListener('click', (e) => {
+          const hash = a.getAttribute('href');
+          if (!hash || hash === '#') return;
+          e.preventDefault();
+          if (hash === '#top') {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            return;
+          }
+          const el = document.querySelector(hash);
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      });
 
       // 깨진 이미지 정리
       document.querySelectorAll('[data-slot] img').forEach((i) => {
