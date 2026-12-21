@@ -92,6 +92,9 @@
   .img-box { border: 1.5px dashed var(--line); padding: 16px; background: #fafbfd; }
   .img-box__row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
   .img-preview { margin-top: 12px; max-height: 220px; max-width: 100%; display: block; border: 1px solid var(--line); }
+  .att-list { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
+  .att-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px; background: #fff; border: 1px solid var(--line); font-size: 14px; }
+  .att-item button { padding: 4px 10px; border: 1px solid #f3c4c0; background: #fff; color: var(--danger); font-size: 13px; font-weight: 700; cursor: pointer; }
 
   .editor-actions { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); }
   .editor-actions__right { display: flex; gap: 10px; flex-wrap: wrap; }
@@ -212,6 +215,16 @@
         </div>
 
         <div class="field">
+          <label>첨부파일 (선택 · 한글 hwp·hwpx, PDF, 워드 등 최대 10MB)</label>
+          <div class="img-box">
+            <div class="img-box__row">
+              <input type="file" id="f-attach" accept=".hwp,.hwpx,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.zip">
+            </div>
+            <ul class="att-list" id="att-list"></ul>
+          </div>
+        </div>
+
+        <div class="field">
           <label for="f-body">본문 내용</label>
           <textarea id="f-body" placeholder="글 내용을 편하게 입력하세요. 줄바꿈 그대로 홈페이지에 표시됩니다." required></textarea>
         </div>
@@ -250,6 +263,7 @@
   let currentImagePath = '';
   let pendingImageBase64 = null;
   let pendingImagePreview = '';
+  let currentAttachments = [];
 
   const $ = (id) => document.getElementById(id);
   const todayStr = () => {
@@ -337,11 +351,26 @@
     `).join('');
   };
 
+  const renderAttachments = () => {
+    const ul = $('att-list');
+    if (!currentAttachments.length) {
+      ul.innerHTML = '';
+      return;
+    }
+    ul.innerHTML = currentAttachments.map((a, idx) => `
+      <li class="att-item">
+        <span>📎 ${esc(a.name)}${a.size ? ` (${Math.max(1, Math.round(a.size / 1024))}KB)` : ''}</span>
+        <button type="button" data-del-att="${idx}">빼기</button>
+      </li>
+    `).join('');
+  };
+
   const resetForm = () => {
     editingId = null;
     currentImagePath = '';
     pendingImageBase64 = null;
     pendingImagePreview = '';
+    currentAttachments = [];
     $('editor-heading').textContent = '새 글 쓰기';
     $('f-board').value = currentFilter === 'all' ? 'press' : currentFilter;
     $('f-date').value = todayStr();
@@ -350,11 +379,13 @@
     $('f-pinned').checked = false;
     $('f-body').value = '';
     $('f-file').value = '';
+    $('f-attach').value = '';
     $('img-preview').hidden = true;
     $('btn-clear-img').hidden = true;
     $('btn-delete').hidden = true;
     $('btn-save').textContent = '홈페이지에 올리기';
     renderKindPills();
+    renderAttachments();
     renderList();
     clearStatus();
   };
@@ -366,6 +397,7 @@
     currentImagePath = p.image || '';
     pendingImageBase64 = null;
     pendingImagePreview = '';
+    currentAttachments = Array.isArray(p.attachments) ? p.attachments.map((a) => ({ ...a })) : [];
     $('editor-heading').textContent = '글 수정하기';
     $('f-board').value = p.board || 'press';
     $('f-date').value = p.date || todayStr();
@@ -374,6 +406,7 @@
     $('f-pinned').checked = !!p.pinned;
     $('f-body').value = p.body || '';
     $('f-file').value = '';
+    $('f-attach').value = '';
     if (currentImagePath) {
       $('img-preview').src = currentImagePath.startsWith('./') ? '../' + currentImagePath.slice(2) : currentImagePath;
       $('img-preview').hidden = false;
@@ -385,6 +418,7 @@
     $('btn-delete').hidden = false;
     $('btn-save').textContent = '수정 내용 저장하기';
     renderKindPills();
+    renderAttachments();
     renderList();
     clearStatus();
   };
@@ -455,6 +489,51 @@
     $('btn-clear-img').hidden = true;
   });
 
+  const readFileBase64 = (file) => new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onerror = () => reject(new Error('파일을 읽지 못했습니다.'));
+    r.onload = () => resolve(String(r.result).split(',')[1] || '');
+    r.readAsDataURL(file);
+  });
+
+  $('f-attach').addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    clearStatus();
+    if (file.size > 10 * 1024 * 1024) {
+      setStatus('첨부파일은 10MB 이하만 올릴 수 있습니다.', false);
+      $('f-attach').value = '';
+      return;
+    }
+    try {
+      if (demoMode) {
+        currentAttachments.push({ name: file.name, url: '#demo', size: file.size });
+        renderAttachments();
+      } else {
+        setStatus('첨부파일을 올리고 있습니다...');
+        const b64 = await readFileBase64(file);
+        const res = await apiFetch('/api/upload-file', {
+          method: 'POST',
+          body: JSON.stringify({ filename: file.name, data: b64 })
+        });
+        currentAttachments.push(res.file);
+        renderAttachments();
+        setStatus(`"${file.name}" 첨부 완료! 아래 저장 버튼을 누르면 글과 함께 반영됩니다.`);
+      }
+    } catch (err) {
+      setStatus('첨부 실패: ' + err.message, false);
+    } finally {
+      $('f-attach').value = '';
+    }
+  });
+
+  $('att-list').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-del-att]');
+    if (!btn) return;
+    currentAttachments.splice(Number(btn.dataset.delAtt), 1);
+    renderAttachments();
+  });
+
   $('f-board').addEventListener('change', renderKindPills);
   $('list-search').addEventListener('input', renderList);
   $('btn-new').addEventListener('click', resetForm);
@@ -501,6 +580,7 @@
         date: $('f-date').value,
         pinned: $('f-pinned').checked,
         image: imgPath,
+        attachments: currentAttachments,
         body: $('f-body').value.trim()
       };
 
