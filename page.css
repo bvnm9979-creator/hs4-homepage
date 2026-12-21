@@ -1317,6 +1317,24 @@ html:not(.js) .tabs {
   line-height: 1.7;
 }
 
+.footer__email a {
+  color: var(--color-ink);
+  text-decoration: none;
+  font-weight: 700;
+  margin-left: 6px;
+}
+
+.footer__email a:hover {
+  color: var(--color-accent-text);
+  text-decoration: underline;
+}
+
+.footer__notice {
+  margin-top: var(--space-xs) !important;
+  font-size: var(--text-xs) !important;
+  word-break: keep-all;
+}
+
 .footer h3 {
   font-family: var(--font-body);
   font-weight: 800;
