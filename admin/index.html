@@ -187,9 +187,14 @@
             </select>
           </div>
           <div class="field">
-            <label for="f-date">날짜</label>
+            <label for="f-date">날짜 (정렬 기준)</label>
             <input type="date" id="f-date" required>
           </div>
+        </div>
+
+        <div class="field">
+          <label for="f-period">표시 기간 (선택 · 기간으로 보일 때만 입력, 예: 2026. 11. 16. ~ 12. 03.)</label>
+          <input type="text" id="f-period" placeholder="비워 두면 위 날짜로 표시됩니다">
         </div>
 
         <div class="field">
@@ -406,6 +411,7 @@
     $('editor-heading').textContent = '새 글 쓰기';
     $('f-board').value = currentFilter === 'all' ? 'press' : currentFilter;
     $('f-date').value = todayStr();
+    $('f-period').value = '';
     $('f-kind').value = '';
     $('f-title').value = '';
     $('f-pinned').checked = false;
@@ -436,6 +442,7 @@
     $('editor-heading').textContent = '글 수정하기';
     $('f-board').value = p.board || 'press';
     $('f-date').value = p.date || todayStr();
+    $('f-period').value = p.period || '';
     $('f-kind').value = p.kind || '';
     $('f-title').value = p.title || '';
     $('f-pinned').checked = !!p.pinned;
@@ -657,6 +664,7 @@
         kind: $('f-kind').value.trim(),
         title: $('f-title').value.trim(),
         date: $('f-date').value,
+        period: $('f-period').value.trim(),
         pinned: $('f-pinned').checked,
         image: imgPath,
         gallery: currentGallery,

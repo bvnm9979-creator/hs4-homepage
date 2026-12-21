@@ -1127,6 +1127,14 @@ html:not(.js) .tabs {
   padding: 0;
 }
 
+.gallery[data-count="3"] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.gallery[data-count="2"] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
 .gallery-empty {
   grid-column: 1 / -1;
   width: 100%;

@@ -23,7 +23,7 @@
   <link rel="preload" href="./fonts/kimjwajin.woff" as="font" type="font/woff" crossorigin>
   <link rel="stylesheet"
     href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="stylesheet" href="./page.css?v=31">
+  <link rel="stylesheet" href="./page.css?v=32">
   <script>
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   </script>
@@ -678,7 +678,7 @@
         openedFromBoard = fromBoard;
         backBtn.hidden = !fromBoard;
         document.getElementById('pm-kind').textContent = p.kind || boardNames[p.board] || '';
-        document.getElementById('pm-date').textContent = fmtDate(p.date);
+        document.getElementById('pm-date').textContent = p.period || fmtDate(p.date);
         document.getElementById('pm-title').textContent = p.title || '';
         const wrap = document.getElementById('pm-img-wrap');
         const img = document.getElementById('pm-img');
@@ -740,7 +740,7 @@
         empty.textContent = query ? '검색 결과가 없습니다.' : '등록된 글이 없습니다.';
         empty.hidden = list.length > 0;
         ul.innerHTML = list.map((p) =>
-          `<li class="post"><a href="?post=${esc(p.id)}" data-post-id="${esc(p.id)}" data-from-board="1"><span class="post__kind">${esc(p.kind)}</span><span class="post__title">${esc(p.title)}</span><span class="post__date">${esc(fmtDate(p.date))}</span></a></li>`
+          `<li class="post"><a href="?post=${esc(p.id)}" data-post-id="${esc(p.id)}" data-from-board="1"><span class="post__kind">${esc(p.kind)}</span><span class="post__title">${esc(p.title)}</span><span class="post__date">${esc(p.period || fmtDate(p.date))}</span></a></li>`
         ).join('');
       };
 
@@ -878,14 +878,16 @@
 
         document.getElementById('list-activity').innerHTML = actList.length
           ? actList.slice(0, 3).map((p, idx) =>
-              `<li class="post post--pic"><a href="?post=${esc(p.id)}" data-post-id="${esc(p.id)}"><span class="post__thumb" data-slot="th-${idx + 1}">${p.image ? `<img class="${imgPosClass(p.image)}" src="${esc(p.image)}" alt="">` : ''}</span><span class="post__title">${esc(p.title)}</span><span class="post__date">${esc(p.kind)}</span></a></li>`
+              `<li class="post post--pic"><a href="?post=${esc(p.id)}" data-post-id="${esc(p.id)}"><span class="post__thumb" data-slot="th-${idx + 1}">${p.image ? `<img class="${imgPosClass(p.image)}" src="${esc(p.image)}" alt="">` : ''}</span><span class="post__title">${esc(p.title)}</span><span class="post__date">${esc(p.period || fmtDate(p.date))}</span></a></li>`
             ).join('')
           : '<li class="post-empty">등록된 활동 소식이 없습니다.</li>';
 
         const withImg = actList.filter((p) => p.image).slice(0, 4);
-        document.getElementById('gallery-activity').innerHTML = withImg.length
+        const galEl = document.getElementById('gallery-activity');
+        galEl.dataset.count = String(withImg.length);
+        galEl.innerHTML = withImg.length
           ? withImg.map((p, idx) =>
-              `<li class="shot"><a href="?post=${esc(p.id)}" data-post-id="${esc(p.id)}"><div class="shot__img" data-slot="act-${idx + 1}"><img class="${imgPosClass(p.image)}" src="${esc(p.image)}" alt=""></div><div class="shot__cap"><b>${esc(p.title)}</b><span>${esc(p.kind)}</span></div></a></li>`
+              `<li class="shot"><a href="?post=${esc(p.id)}" data-post-id="${esc(p.id)}"><div class="shot__img" data-slot="act-${idx + 1}"><img class="${imgPosClass(p.image)}" src="${esc(p.image)}" alt=""></div><div class="shot__cap"><b>${esc(p.title)}</b><span>${esc(p.period || fmtDate(p.date))}</span></div></a></li>`
             ).join('')
           : '<li class="gallery-empty">등록된 활동 소식이 없습니다.</li>';
       };
