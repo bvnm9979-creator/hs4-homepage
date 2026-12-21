@@ -677,7 +677,7 @@
         currentPostId = id;
         openedFromBoard = fromBoard;
         backBtn.hidden = !fromBoard;
-        document.getElementById('pm-kind').textContent = (p.pinned ? '고정 · ' : '') + (p.kind || boardNames[p.board] || '');
+        document.getElementById('pm-kind').textContent = p.kind || boardNames[p.board] || '';
         document.getElementById('pm-date').textContent = fmtDate(p.date);
         document.getElementById('pm-title').textContent = p.title || '';
         const wrap = document.getElementById('pm-img-wrap');
@@ -725,10 +725,9 @@
         const list = sortPosts(boardPosts.filter((p) => !query || (p.title + ' ' + p.body + ' ' + p.kind).toLowerCase().includes(query)));
         empty.textContent = query ? '검색 결과가 없습니다.' : '등록된 글이 없습니다.';
         empty.hidden = list.length > 0;
-        ul.innerHTML = list.map((p) => {
-          const badge = p.pinned ? '<em class="pin-badge">고정</em> ' : '';
-          return `<li class="post"><a href="?post=${esc(p.id)}" data-post-id="${esc(p.id)}" data-from-board="1"><span class="post__kind">${badge}${esc(p.kind)}</span><span class="post__title">${esc(p.title)}</span><span class="post__date">${esc(fmtDate(p.date))}</span></a></li>`;
-        }).join('');
+        ul.innerHTML = list.map((p) =>
+          `<li class="post"><a href="?post=${esc(p.id)}" data-post-id="${esc(p.id)}" data-from-board="1"><span class="post__kind">${esc(p.kind)}</span><span class="post__title">${esc(p.title)}</span><span class="post__date">${esc(fmtDate(p.date))}</span></a></li>`
+        ).join('');
       };
 
       const openBoard = (board, keepSearch = false) => {
@@ -798,13 +797,13 @@
 
         document.getElementById('list-notice').innerHTML = noticeList.length
           ? noticeList.map((p) =>
-              `<li class="post"><a href="?post=${esc(p.id)}" data-post-id="${esc(p.id)}"><span class="post__kind">${p.pinned ? '고정 · ' : ''}${esc(p.kind)}</span><span class="post__title">${esc(p.title)}</span><span class="post__date">${esc(fmtDate(p.date))}</span></a></li>`
+              `<li class="post"><a href="?post=${esc(p.id)}" data-post-id="${esc(p.id)}"><span class="post__kind">${esc(p.kind)}</span><span class="post__title">${esc(p.title)}</span><span class="post__date">${esc(fmtDate(p.date))}</span></a></li>`
             ).join('')
           : '<li class="post-empty">등록된 공지사항이 없습니다.</li>';
 
         document.getElementById('list-press').innerHTML = pressList.length
           ? pressList.map((p) =>
-              `<li class="post"><a href="?post=${esc(p.id)}" data-post-id="${esc(p.id)}"><span class="post__kind">${p.pinned ? '고정 · ' : ''}${esc(p.kind)}</span><span class="post__title">${esc(p.title)}</span><span class="post__date">${esc(fmtDate(p.date))}</span></a></li>`
+              `<li class="post"><a href="?post=${esc(p.id)}" data-post-id="${esc(p.id)}"><span class="post__kind">${esc(p.kind)}</span><span class="post__title">${esc(p.title)}</span><span class="post__date">${esc(fmtDate(p.date))}</span></a></li>`
             ).join('')
           : '<li class="post-empty">등록된 논평·보도자료가 없습니다.</li>';
 
