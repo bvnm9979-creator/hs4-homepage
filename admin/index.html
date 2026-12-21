@@ -95,6 +95,11 @@
   .att-list { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
   .att-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px; background: #fff; border: 1px solid var(--line); font-size: 14px; }
   .att-item button { padding: 4px 10px; border: 1px solid #f3c4c0; background: #fff; color: var(--danger); font-size: 13px; font-weight: 700; cursor: pointer; }
+  .gal-list { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
+  .gal-item { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 8px; background: #fff; border: 1px solid var(--line); }
+  .gal-item img { width: 64px; height: 48px; object-fit: cover; display: block; border: 1px solid var(--line); }
+  .gal-item input { width: 100%; padding: 6px 8px; border: 1px solid var(--line); font-size: 14px; }
+  .gal-item button { padding: 4px 10px; border: 1px solid #f3c4c0; background: #fff; color: var(--danger); font-size: 13px; font-weight: 700; cursor: pointer; }
 
   .editor-actions { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); }
   .editor-actions__right { display: flex; gap: 10px; flex-wrap: wrap; }
@@ -204,13 +209,23 @@
         </label>
 
         <div class="field">
-          <label>사진 첨부 (선택 · 활동 게시판은 사진 필수 권장)</label>
+          <label>대표 사진 (선택 · 목록 썸네일 / 활동 게시판은 필수 권장)</label>
           <div class="img-box">
             <div class="img-box__row">
               <input type="file" id="f-file" accept="image/*">
               <button type="button" class="btn btn--ghost" id="btn-clear-img" hidden>사진 빼기</button>
             </div>
             <img id="img-preview" class="img-preview" src="" alt="첨부 사진 미리보기" hidden>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>추가 현장 사진첩 (선택 · 여러 장 선택 가능, 최대 30장)</label>
+          <div class="img-box">
+            <div class="img-box__row">
+              <input type="file" id="f-gallery" accept="image/*" multiple>
+            </div>
+            <ul class="gal-list" id="gal-list"></ul>
           </div>
         </div>
 
@@ -263,6 +278,7 @@
   let currentImagePath = '';
   let pendingImageBase64 = null;
   let pendingImagePreview = '';
+  let currentGallery = [];
   let currentAttachments = [];
 
   const $ = (id) => document.getElementById(id);
@@ -351,6 +367,21 @@
     `).join('');
   };
 
+  const renderGallery = () => {
+    const ul = $('gal-list');
+    if (!currentGallery.length) {
+      ul.innerHTML = '';
+      return;
+    }
+    ul.innerHTML = currentGallery.map((g, idx) => `
+      <li class="gal-item">
+        <img src="${esc(g.url)}" alt="">
+        <input type="text" data-gal-cap="${idx}" value="${esc(g.caption || '')}" placeholder="사진 설명 (예: 서울 · 대법원 앞)">
+        <button type="button" data-del-gal="${idx}">빼기</button>
+      </li>
+    `).join('');
+  };
+
   const renderAttachments = () => {
     const ul = $('att-list');
     if (!currentAttachments.length) {
@@ -370,6 +401,7 @@
     currentImagePath = '';
     pendingImageBase64 = null;
     pendingImagePreview = '';
+    currentGallery = [];
     currentAttachments = [];
     $('editor-heading').textContent = '새 글 쓰기';
     $('f-board').value = currentFilter === 'all' ? 'press' : currentFilter;
@@ -379,12 +411,14 @@
     $('f-pinned').checked = false;
     $('f-body').value = '';
     $('f-file').value = '';
+    $('f-gallery').value = '';
     $('f-attach').value = '';
     $('img-preview').hidden = true;
     $('btn-clear-img').hidden = true;
     $('btn-delete').hidden = true;
     $('btn-save').textContent = '홈페이지에 올리기';
     renderKindPills();
+    renderGallery();
     renderAttachments();
     renderList();
     clearStatus();
@@ -397,6 +431,7 @@
     currentImagePath = p.image || '';
     pendingImageBase64 = null;
     pendingImagePreview = '';
+    currentGallery = Array.isArray(p.gallery) ? p.gallery.map((g) => ({ ...g })) : [];
     currentAttachments = Array.isArray(p.attachments) ? p.attachments.map((a) => ({ ...a })) : [];
     $('editor-heading').textContent = '글 수정하기';
     $('f-board').value = p.board || 'press';
@@ -406,6 +441,7 @@
     $('f-pinned').checked = !!p.pinned;
     $('f-body').value = p.body || '';
     $('f-file').value = '';
+    $('f-gallery').value = '';
     $('f-attach').value = '';
     if (currentImagePath) {
       $('img-preview').src = currentImagePath.startsWith('./') ? '../' + currentImagePath.slice(2) : currentImagePath;
@@ -418,6 +454,7 @@
     $('btn-delete').hidden = false;
     $('btn-save').textContent = '수정 내용 저장하기';
     renderKindPills();
+    renderGallery();
     renderAttachments();
     renderList();
     clearStatus();
@@ -487,6 +524,48 @@
     $('f-file').value = '';
     $('img-preview').hidden = true;
     $('btn-clear-img').hidden = true;
+  });
+
+  $('f-gallery').addEventListener('change', async (e) => {
+    const files = [...(e.target.files || [])];
+    if (!files.length) return;
+    clearStatus();
+    try {
+      for (const file of files) {
+        if (currentGallery.length >= 30) break;
+        const { dataUrl, base64 } = await resizeImageFile(file);
+        if (demoMode) {
+          currentGallery.push({ url: dataUrl, caption: file.name.replace(/\.[^.]+$/, '') });
+        } else {
+          setStatus(`추가 사진 올리는 중... (${currentGallery.length + 1})`);
+          const up = await apiFetch('/api/upload', {
+            method: 'POST',
+            body: JSON.stringify({ data: base64, contentType: 'image/jpeg' })
+          });
+          currentGallery.push({ url: up.url, caption: '' });
+        }
+        renderGallery();
+      }
+      if (!demoMode) setStatus('추가 사진 업로드 완료! 아래 저장 버튼을 누르면 반영됩니다.');
+    } catch (err) {
+      setStatus('추가 사진 업로드 실패: ' + err.message, false);
+    } finally {
+      $('f-gallery').value = '';
+    }
+  });
+
+  $('gal-list').addEventListener('input', (e) => {
+    const inp = e.target.closest('[data-gal-cap]');
+    if (!inp) return;
+    const idx = Number(inp.dataset.galCap);
+    if (currentGallery[idx]) currentGallery[idx].caption = inp.value;
+  });
+
+  $('gal-list').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-del-gal]');
+    if (!btn) return;
+    currentGallery.splice(Number(btn.dataset.delGal), 1);
+    renderGallery();
   });
 
   const readFileBase64 = (file) => new Promise((resolve, reject) => {
@@ -580,6 +659,7 @@
         date: $('f-date').value,
         pinned: $('f-pinned').checked,
         image: imgPath,
+        gallery: currentGallery,
         attachments: currentAttachments,
         body: $('f-body').value.trim()
       };
