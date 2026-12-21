@@ -1049,7 +1049,7 @@ html:not(.js) .tabs {
 
 .region-dl__row {
   display: grid;
-  grid-template-columns: 6.5rem minmax(0, 1fr);
+  grid-template-columns: 8.5rem minmax(0, 1fr);
   gap: var(--space-md);
   padding: var(--space-sm) 0;
   border-bottom: var(--rule-hair) solid var(--color-rule);
@@ -1060,6 +1060,7 @@ html:not(.js) .tabs {
   font-size: var(--text-md);
   font-weight: 800;
   color: var(--color-accent-text);
+  white-space: nowrap;
 }
 
 .region-dl__row dd {
