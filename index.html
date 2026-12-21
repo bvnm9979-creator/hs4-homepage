@@ -824,7 +824,7 @@
         '충북': { chair: ['이상정'], co: ['남건호', '오창근', '이차영', '이태성'], exec: ['이상정'], sec: [] },
         '전북': { chair: ['서난이'], co: ['박기수', '박상민', '이민호'], exec: ['김종우'], sec: ['최서연'] },
         '전남광주': { chair: ['이현'], co: ['김대원', '김영선', '박정하', '권애임', '이경주', '정홍철', '송영은'], exec: ['박정하'], sec: [] },
-        '제주': { chair: ['고용빈'], co: ['김권형', '허보양'], exec: ['고용빈'], sec: ['남수정'] }
+        '제주': { chair: ['고용빈'], co: ['김권형', '허보양'], exec: ['고용빈'], sec: [], plan: ['남수정'] }
       };
       const regionOrder = ['서울', '부산', '대구', '인천', '울산', '세종', '강원', '충북', '전북', '전남광주', '제주'];
       const regionPending = ['대전', '경기', '충남', '경북', '경남'];
@@ -834,7 +834,8 @@
           ['상임대표', d.chair],
           ['공동대표', d.co],
           ['집행위원장', d.exec],
-          ['사무처장', d.sec]
+          ['사무처장', d.sec],
+          ['기획처장', d.plan]
         ].filter(([, list]) => list && list.length);
         return `<dl class="region-dl">${rows.map(([role, list]) => `<div class="region-dl__row"><dt>${esc(role)}</dt><dd>${esc(list.join(' · '))}</dd></div>`).join('')}</dl>`;
       };
